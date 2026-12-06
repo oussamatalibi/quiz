@@ -1,0 +1,89 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem 4rem;
+  background: #edf3fa;
+  color: #1c2a43;
+  font: 16px/1.5 Arial, sans-serif;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+header, .name-field, fieldset {
+  margin: 0 0 1rem;
+  padding: 1.5rem;
+  border: 1px solid #d6e0ed;
+  border-radius: 12px;
+  background: white;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #315eb4;
+  font-weight: bold;
+}
+
+h1 {
+  margin: 0.25rem 0;
+}
+
+.name-field label, legend {
+  font-weight: bold;
+}
+
+.name-field input {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.7rem;
+  border: 1px solid #8e9db3;
+  border-radius: 6px;
+  font: inherit;
+}
+
+fieldset {
+  min-width: 0;
+}
+
+legend {
+  padding: 0 0.4rem;
+}
+
+.option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  cursor: pointer;
+}
+
+button {
+  padding: 0.8rem 1.4rem;
+  border: 0;
+  border-radius: 6px;
+  background: #244ba3;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #e29a00;
+  outline-offset: 3px;
+}
+
+#message {
+  font-weight: bold;
+}

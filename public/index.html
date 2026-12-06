@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>REST API Quiz</title>
+  <link rel="stylesheet" href="/quiz.css">
+  <script src="/quiz.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">APIs &amp; Web Services</p>
+      <h1>REST API Quiz</h1>
+      <p>Enter your name and answer all 24 questions. Choose one answer for each question.</p>
+    </header>
+
+    <form id="quiz-form">
+      <div class="name-field">
+        <label for="student-name">Your name</label>
+        <input id="student-name" name="studentName" type="text" maxlength="100" autocomplete="name" required>
+      </div>
+      <div id="questions"></div>
+      <button id="submit-quiz" type="submit">Submit answers</button>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
