@@ -101,7 +101,7 @@ const form = document.getElementById("quiz-form");
 const questionsContainer = document.getElementById("questions");
 const message = document.getElementById("message");
 const submitButton = document.getElementById("submit-quiz");
-const letters = ["A", "B", "C", "D"];
+const letters = ["A", "B", "C", "D", "IDK"];
 
 questions.forEach((item, index) => {
   const fieldset = document.createElement("fieldset");
@@ -109,7 +109,7 @@ questions.forEach((item, index) => {
   legend.textContent = `${index + 1}. ${item.question}`;
   fieldset.appendChild(legend);
 
-  item.options.forEach((option, optionIndex) => {
+  [...item.options, "I don't know"].forEach((option, optionIndex) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
     const text = document.createElement("span");
@@ -118,7 +118,7 @@ questions.forEach((item, index) => {
     input.name = `question-${index}`;
     input.value = letters[optionIndex];
     input.required = true;
-    text.textContent = `${letters[optionIndex]}. ${option}`;
+    text.textContent = optionIndex === 4 ? option : `${letters[optionIndex]}. ${option}`;
     label.append(input, text);
     fieldset.appendChild(label);
   });

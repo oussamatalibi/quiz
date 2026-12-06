@@ -27,3 +27,4 @@ node --env-file=.env.local scripts\results.js > results.jsonl
 
 Keep the environment file and results private. The result file contains one
 JSON object per line, including the student's name, answers, and score.
+An `IDK` answer means the student selected "I don't know" and earns no point.

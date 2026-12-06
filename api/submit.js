@@ -18,7 +18,7 @@ export async function handleSubmission(request, save = put) {
   if (!submission || typeof submission.name !== "string" ||
       !submission.name.trim() || submission.name.trim().length > 100 ||
       !Array.isArray(submission.answers) || submission.answers.length !== answers.length ||
-      !submission.answers.every(answer => ["A", "B", "C", "D"].includes(answer))) {
+      !submission.answers.every(answer => ["A", "B", "C", "D", "IDK"].includes(answer))) {
     return new Response("Please provide a name and an answer for every question.", { status: 400 });
   }
 
