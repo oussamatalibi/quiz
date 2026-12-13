@@ -27,3 +27,32 @@ export function calculateResults(questions, answers) {
     message
   };
 }
+
+export function buildResultReport(questions, answers, studentName, result, submittedAt = new Date()) {
+  const lines = [
+    "Authentication & Security – Password Security Quiz",
+    `Student: ${studentName.replace(/\s+/g, " ").trim()}`,
+    `Submitted: ${submittedAt.toISOString()}`,
+    `Score: ${result.correctCount}/${questions.length} (${result.percentage}%)`,
+    `Correct answers: ${result.correctCount}`,
+    `Incorrect answers: ${result.incorrectCount}`,
+    `Performance: ${result.message}`,
+    ""
+  ];
+
+  questions.forEach((question, index) => {
+    const selected = answers[index];
+    const correct = selected === question.answer;
+    lines.push(
+      `Question ${index + 1}: ${question.question}`,
+      ...(question.code ? [`Code:\n${question.code}`] : []),
+      `Your answer: ${"ABCD"[selected]}. ${question.options[selected]}`,
+      `Correct answer: ${"ABCD"[question.answer]}. ${question.options[question.answer]}`,
+      `Result: ${correct ? "CORRECT" : "INCORRECT"}`,
+      `Explanation: ${question.explanation}`,
+      ""
+    );
+  });
+
+  return lines.join("\n");
+}

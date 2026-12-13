@@ -1,5 +1,5 @@
 import { questions } from "./password-security-data.js";
-import { calculateResults, countAnswered } from "./password-security-logic.js";
+import { buildResultReport, calculateResults, countAnswered } from "./password-security-logic.js";
 
 const letters = ["A", "B", "C", "D"];
 const answers = Array(questions.length).fill(null);
@@ -138,11 +138,11 @@ async function submitQuiz() {
     }
 
     submitted = true;
-  const result = calculateResults(questions, answers);
+    const result = calculateResults(questions, answers);
     quizPanel.hidden = true;
     confirmDialog.close();
     resultsPanel.hidden = false;
-    renderResults(result, name);
+    renderResults(result, name, new Date());
     resultsPanel.focus();
   } catch (error) {
     console.error("Quiz submission failed:", error);
@@ -155,7 +155,7 @@ async function submitQuiz() {
   }
 }
 
-function renderResults(result, name) {
+function renderResults(result, name, submittedAt) {
   resultsPanel.replaceChildren();
 
   const summary = document.createElement("div");
@@ -183,7 +183,12 @@ function renderResults(result, name) {
   restart.className = "button button-primary restart-button";
   restart.textContent = "↻ Try again";
   restart.addEventListener("click", restartQuiz);
-  summary.append(resultEyebrow, title, student, score, message, stats, restart);
+  const download = document.createElement("button");
+  download.type = "button";
+  download.className = "button button-download";
+  download.textContent = "↓ Download results & answer review";
+  download.addEventListener("click", () => downloadResults(result, name, submittedAt));
+  summary.append(resultEyebrow, title, student, score, message, stats, download, restart);
 
   const reviewHeading = document.createElement("h3");
   reviewHeading.className = "review-heading";
@@ -237,6 +242,20 @@ function renderResults(result, name) {
   });
 
   resultsPanel.append(summary, reviewHeading, reviewList);
+}
+
+function downloadResults(result, name, submittedAt) {
+  const report = buildResultReport(questions, answers, name, result, submittedAt);
+  const file = new Blob([report], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student";
+  link.href = url;
+  link.download = `password-security-quiz-${safeName}-${submittedAt.toISOString().slice(0, 10)}.txt`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function restartQuiz() {
