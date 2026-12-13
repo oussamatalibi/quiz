@@ -1,7 +1,18 @@
 import { put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
 
-const answers = ["B", "A", "D", "B", "C", "B", "C", "B", "A", "B", "B", "B", "A", "B", "D", "C", "D", "B", "C", "C", "B", "B", "C", "A"];
+const quizzes = {
+  "rest-api": {
+    title: "REST API Quiz",
+    answers: ["B", "A", "D", "B", "C", "B", "C", "B", "A", "B", "B", "B", "A", "B", "D", "C", "D", "B", "C", "C", "B", "B", "C", "A"],
+    allowUnknown: true
+  },
+  "password-security": {
+    title: "Authentication & Security – Passwords & Password Security",
+    answers: ["C", "B", "C", "A", "B", "C", "B", "C", "B", "D"],
+    allowUnknown: false
+  }
+};
 
 export async function handleSubmission(request, save = put) {
   if (request.method !== "POST") {
@@ -15,19 +26,25 @@ export async function handleSubmission(request, save = put) {
     return new Response("Invalid JSON.", { status: 400 });
   }
 
+  const quizId = submission?.quizId ?? "rest-api";
+  const quiz = quizzes[quizId];
   if (!submission || typeof submission.name !== "string" ||
       !submission.name.trim() || submission.name.trim().length > 100 ||
-      !Array.isArray(submission.answers) || submission.answers.length !== answers.length ||
-      !submission.answers.every(answer => ["A", "B", "C", "D", "IDK"].includes(answer))) {
+      !quiz || !Array.isArray(submission.answers) ||
+      submission.answers.length !== quiz.answers.length ||
+      !submission.answers.every(answer =>
+        ["A", "B", "C", "D"].includes(answer) || (quiz.allowUnknown && answer === "IDK"))) {
     return new Response("Please provide a name and an answer for every question.", { status: 400 });
   }
 
-  const score = submission.answers.filter((answer, index) => answer === answers[index]).length;
+  const score = submission.answers.filter((answer, index) => answer === quiz.answers[index]).length;
   const result = {
     name: submission.name.trim(),
+    quizId,
+    quizTitle: quiz.title,
     answers: submission.answers,
     score,
-    total: answers.length,
+    total: quiz.answers.length,
     submittedAt: new Date().toISOString()
   };
 

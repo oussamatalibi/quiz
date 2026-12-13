@@ -29,6 +29,13 @@ header, .name-field, fieldset {
   font-weight: bold;
 }
 
+.quiz-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: #244ba3;
+  font-weight: bold;
+}
+
 h1 {
   margin: 0.25rem 0;
 }
