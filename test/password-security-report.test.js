@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { questions } from "../public/password-security-data.js";
-import { buildResultReport, calculateResults } from "../public/password-security-logic.js";
+import { buildResultPdf, buildResultReport, calculateResults } from "../public/password-security-logic.js";
 
 test("builds a downloadable report with the score and correct and incorrect answers", () => {
   const answers = questions.map(question => question.answer);
@@ -18,4 +18,22 @@ test("builds a downloadable report with the score and correct and incorrect answ
   assert.match(report, /Explanation: A strong password should be sufficiently long, unique, and difficult to predict\./);
   assert.match(report, /import hashlib/);
   assert.match(report, /Result: CORRECT/);
+});
+
+test("builds a valid multi-page PDF report", () => {
+  const answers = questions.map(question => question.answer);
+  const report = buildResultReport(
+    questions,
+    answers,
+    "Jamie Student",
+    calculateResults(questions, answers),
+    new Date("2026-12-13T12:00:00.000Z")
+  );
+  const pdf = new TextDecoder().decode(buildResultPdf(report));
+
+  assert.ok(pdf.startsWith("%PDF-1.4"));
+  assert.match(pdf, /\/Type \/Pages/);
+  assert.match(pdf, /Correct answer: D/);
+  assert.match(pdf, /Explanation: Dedicated password-hashing algorithms/);
+  assert.match(pdf, /%%EOF/);
 });

@@ -1,5 +1,5 @@
 import { questions } from "./password-security-data.js";
-import { buildResultReport, calculateResults, countAnswered } from "./password-security-logic.js";
+import { buildResultPdf, buildResultReport, calculateResults, countAnswered } from "./password-security-logic.js";
 
 const letters = ["A", "B", "C", "D"];
 const answers = Array(questions.length).fill(null);
@@ -178,17 +178,12 @@ function renderResults(result, name, submittedAt) {
   const stats = document.createElement("div");
   stats.className = "result-stats";
   stats.innerHTML = `<div><strong>${result.correctCount}</strong><span>Correct answers</span></div><div><strong>${result.incorrectCount}</strong><span>Incorrect answers</span></div>`;
-  const restart = document.createElement("button");
-  restart.type = "button";
-  restart.className = "button button-primary restart-button";
-  restart.textContent = "↻ Try again";
-  restart.addEventListener("click", restartQuiz);
   const download = document.createElement("button");
   download.type = "button";
   download.className = "button button-download";
-  download.textContent = "↓ Download results & answer review";
+  download.textContent = "↓ Download results as PDF";
   download.addEventListener("click", () => downloadResults(result, name, submittedAt));
-  summary.append(resultEyebrow, title, student, score, message, stats, download, restart);
+  summary.append(resultEyebrow, title, student, score, message, stats, download);
 
   const reviewHeading = document.createElement("h3");
   reviewHeading.className = "review-heading";
@@ -246,29 +241,16 @@ function renderResults(result, name, submittedAt) {
 
 function downloadResults(result, name, submittedAt) {
   const report = buildResultReport(questions, answers, name, result, submittedAt);
-  const file = new Blob([report], { type: "text/plain;charset=utf-8" });
+  const file = new Blob([buildResultPdf(report)], { type: "application/pdf" });
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "student";
   link.href = url;
-  link.download = `password-security-quiz-${safeName}-${submittedAt.toISOString().slice(0, 10)}.txt`;
+  link.download = `password-security-quiz-${safeName}-${submittedAt.toISOString().slice(0, 10)}.pdf`;
   document.body.appendChild(link);
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function restartQuiz() {
-  answers.fill(null);
-  currentQuestion = 0;
-  submitted = false;
-  submitting = false;
-  saveMessage.textContent = "";
-  dialogSaveMessage.textContent = "";
-  resultsPanel.hidden = true;
-  quizPanel.hidden = false;
-  render();
-  document.getElementById("quiz-app").scrollIntoView({ behavior: "smooth" });
 }
 
 previousButton.addEventListener("click", () => {
